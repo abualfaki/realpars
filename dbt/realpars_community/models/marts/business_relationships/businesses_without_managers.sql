@@ -42,7 +42,7 @@ businesses_with_managers AS (
 businesses_without_managers AS (
     -- Find businesses that don't have any managers
     SELECT
-        b.tag_id as business_tag_id,
+        b.business_name_tag_id as business_tag_id,
         b.business_name,
         b.actual_member_count,
         b.business_size,
@@ -58,7 +58,7 @@ businesses_without_managers AS (
         b.transformed_at
     FROM {{ ref('business_names_list') }} b
     LEFT JOIN businesses_with_managers bwm
-        ON CAST(b.tag_id AS INT64) = bwm.business_tag_id
+        ON b.business_name_tag_id = bwm.business_tag_id
     WHERE 
         bwm.business_tag_id IS NULL  -- No manager assigned
 ),
