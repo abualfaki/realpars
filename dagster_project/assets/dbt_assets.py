@@ -12,7 +12,7 @@ The dbt project includes:
 
 from pathlib import Path
 import sys
-from dagster import AssetExecutionContext, asset, Output
+from dagster import AssetExecutionContext, RetryPolicy, asset, Output
 from dagster_dbt import DbtCliResource
 import subprocess
 import logging
@@ -23,6 +23,11 @@ logger = logging.getLogger(__name__)
 
 # Path to dbt project (relative to this file)
 DBT_PROJECT_DIR = Path(__file__).parent.parent.parent / "dbt" / "realpars_community"
+
+DBT_RETRY_POLICY = RetryPolicy(
+    max_retries=3,
+    delay=60
+)
 
 # Collect all Airbyte asset keys so dbt waits for all syncs to complete
 _airbyte_dep_keys = []
@@ -145,6 +150,7 @@ def _run_dbt_command(
     deps=_airbyte_dep_keys,
     description="Run all dbt models to transform Circle.so data",
     group_name="dbt_transformations",
+    retry_policy=DBT_RETRY_POLICY,
 )
 def realpars_dbt_models(context: AssetExecutionContext) -> Output:
     """
@@ -169,6 +175,7 @@ def realpars_dbt_models(context: AssetExecutionContext) -> Output:
     deps=["realpars_dbt_models"],
     description="Build the BI report model for team member course completion dates.",
     group_name="bi_reporting",
+    retry_policy=DBT_RETRY_POLICY,
 )
 def team_member_course_completion_dates_bi_report(context: AssetExecutionContext) -> Output:
     return _run_dbt_command(
@@ -185,6 +192,7 @@ def team_member_course_completion_dates_bi_report(context: AssetExecutionContext
     deps=["realpars_dbt_models"],
     description="Build the BI report model for team member weekly activity.",
     group_name="bi_reporting",
+    retry_policy=DBT_RETRY_POLICY,
 )
 def team_member_weekly_activity_bi_report(context: AssetExecutionContext) -> Output:
     return _run_dbt_command(
@@ -201,6 +209,7 @@ def team_member_weekly_activity_bi_report(context: AssetExecutionContext) -> Out
     deps=["realpars_dbt_models"],
     description="Build the Slack message reporting models used by automation.",
     group_name="slack_message_automation",
+    retry_policy=DBT_RETRY_POLICY,
 )
 def slack_message_report_models(context: AssetExecutionContext) -> Output:
     return _run_dbt_command(
