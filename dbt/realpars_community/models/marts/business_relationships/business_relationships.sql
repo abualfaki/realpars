@@ -73,7 +73,7 @@ community_manager_business_assignments AS (
         m.manager_full_name,
         m.manager_email,
         b.business_name,
-        CAST(b.tag_id AS INT64) as business_tag_id,
+        b.business_name_tag_id as business_tag_id,
         b.actual_member_count as business_total_members,
         b.business_size,
         b.confidence_level as business_confidence,
@@ -86,7 +86,7 @@ community_manager_business_assignments AS (
     CROSS JOIN {{ ref('business_names_list') }} b
     WHERE 
         -- Manager has this business tag ID
-        CAST(b.tag_id AS INT64) IN UNNEST(m.manager_tag_ids)
+        b.business_name_tag_id IN UNNEST(m.manager_tag_ids)
 ),
 
 
@@ -99,7 +99,7 @@ invited_manager_business_assignments AS (
         im.manager_full_name,
         im.manager_email,
         b.business_name,
-        cast(b.tag_id as int64) as business_tag_id,
+        b.business_name_tag_id as business_tag_id,
         b.actual_member_count as business_total_members,
         b.business_size,
         b.confidence_level as business_confidence,
