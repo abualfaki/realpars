@@ -32,7 +32,7 @@ actual_member_counts AS (
 
 potential_business_tags AS (
     SELECT
-        mt.tag_id,
+        CAST(mt.tag_id AS INT64) as business_name_tag_id,
         mt.tag_name as business_name,
         -- Use actual member count instead of tagged_members_count from API
         COALESCE(amc.actual_member_count, 0) as actual_member_count,
@@ -123,7 +123,7 @@ ranked_businesses AS (
 )
 
 SELECT 
-    tag_id,
+    business_name_tag_id,
     business_name,
     actual_member_count,
     api_member_count,
@@ -139,5 +139,7 @@ SELECT
     business_age_category,
     transformed_at
 FROM ranked_businesses
+-- Remove First Lesson Done, First Post Done, Intro Posted, Lifetime access, Re-Engaged
+WHERE business_name_tag_id not in (306021, 306022, 265066, 198896, 243169)
 ORDER BY 
     business_name ASC
